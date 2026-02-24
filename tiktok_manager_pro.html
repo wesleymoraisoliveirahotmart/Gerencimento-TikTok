@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PLUFFY — Gerenciador de Contas TikTok (Pro)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg0:#070b16; --bg1:#0b1224;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.64);
+      --muted2: rgba(255,255,255,.48);
+      --shadow: 0 18px 55px rgba(0,0,0,.38);
+      --radius: 18px;
+      --radius2: 14px;
+      --brand: #7dd3fc;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --bad:  #fb7185;
+      --focus: 0 0 0 4px rgba(125,211,252,.18);
+      --grid: rgba(255,255,255,.06);
+    }
+    [data-theme="light"]{
+      --bg0:#f6f7fb; --bg1:#eef1f7;
+      --card: rgba(17,24,39,.04);
+      --card2: rgba(17,24,39,.06);
+      --stroke: rgba(17,24,39,.12);
+      --text: rgba(17,24,39,.92);
+      --muted: rgba(17,24,39,.62);
+      --muted2: rgba(17,24,39,.48);
+      --shadow: 0 16px 40px rgba(17,24,39,.12);
+      --brand: #0891b2;
+      --grid: rgba(17,24,39,.08);
+      --focus: 0 0 0 4px rgba(8,145,178,.16);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 650px at 15% -10%, rgba(125,211,252,.20), transparent 58%),
+        radial-gradient(900px 550px at 85% 10%, rgba(251,191,36,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      min-height: 100vh;
+    }
+
+    .wrap{max-width: 1320px; margin:0 auto; padding: 22px 18px 46px;}
+    header{
+      display:flex; gap: 14px; align-items:flex-start; justify-content:space-between; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand{
+      display:flex; gap: 12px; align-items:center;
+    }
+    .logo{
+      width:40px; height:40px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(125,211,252,.95), rgba(34,211,238,.25));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+    h1{ margin:0; font-size: 18px; letter-spacing: -0.02em; }
+    .sub{ margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+    .toolbar{
+      display:flex; gap: 10px; align-items:center; flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      border:1px solid var(--stroke);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor:pointer;
+      transition: background .2s ease, transform .05s ease;
+      display:inline-flex; align-items:center; gap: 8px;
+      box-shadow: none;
+      user-select:none;
+    }
+    .btn:hover{ background: var(--card2); }
+    .btn:active{ transform: translateY(1px); }
+    .btn:focus{ outline:none; box-shadow: var(--focus); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(125,211,252,.25), rgba(125,211,252,.10));
+      border-color: rgba(125,211,252,.35);
+    }
+    .btn.danger{
+      background: linear-gradient(135deg, rgba(251,113,133,.20), rgba(251,113,133,.08));
+      border-color: rgba(251,113,133,.35);
+    }
+
+    .pill{
+      display:flex; align-items:center; gap: 10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .pill input{
+      border:none; outline:none; background:transparent; color: var(--text);
+      min-width: 250px; max-width: 44vw; font-size: 13px;
+    }
+    .pill input::placeholder{ color: var(--muted2); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .card{
+      grid-column: span 12;
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      display:flex; justify-content:space-between; align-items:flex-start; gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--stroke);
+    }
+    .card .hd .t{ font-weight: 800; font-size: 14px; }
+    .card .hd .m{ margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .card .bd{ padding: 14px 16px; }
+
+    .kpis{ display:grid; grid-template-columns: repeat(12,1fr); gap: 12px; }
+    .kpi{
+      grid-column: span 12;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      padding: 14px;
+      display:flex; flex-direction:column; gap: 8px;
+      min-height: 92px;
+    }
+    .kpi .k{ font-size: 12px; color: var(--muted); }
+    .kpi .v{ font-size: 22px; font-weight: 900; letter-spacing: -0.03em; }
+    .kpi .s{ font-size: 12px; color: var(--muted2); }
+    .kpi.good .v{ color: var(--good); }
+    .kpi.warn .v{ color: var(--warn); }
+
+    @media(min-width: 820px){ .kpi{ grid-column: span 3; } }
+
+    .charts{
+      display:grid; grid-template-columns: repeat(12,1fr); gap: 14px;
+    }
+    .chart{
+      grid-column: span 12;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      padding: 12px;
+      min-height: 330px;
+    }
+    @media(min-width: 1020px){ .chart.half{ grid-column: span 6; } }
+
+    .filters{
+      display:flex; gap: 10px; align-items:center; flex-wrap: wrap;
+    }
+    .input, select{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      outline:none;
+    }
+    .input:focus, select:focus{ box-shadow: var(--focus); border-color: rgba(125,211,252,.35); }
+    .input::placeholder{ color: var(--muted2); }
+    select{ cursor:pointer; }
+
+    .tableWrap{
+      overflow:auto;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+    }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 1220px;
+      font-size: 13px;
+    }
+    thead th{
+      position: sticky; top: 0;
+      background: rgba(0,0,0,.18);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--stroke);
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 10px;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+    [data-theme="light"] thead th{ background: rgba(255,255,255,.72); }
+
+    tbody td{
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--grid);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    tbody tr:hover td{ background: rgba(255,255,255,.04); }
+
+    td.right{ text-align:right; font-variant-numeric: tabular-nums; }
+    td.center{ text-align:center; }
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      font-weight: 800; font-size: 12px;
+    }
+    .dot{ width: 8px; height: 8px; border-radius: 99px; background: var(--brand); display:inline-block; }
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+
+    /* Editable cells */
+    [contenteditable="true"]{
+      border-radius: 10px;
+      padding: 7px 8px;
+      outline: none;
+    }
+    [contenteditable="true"]:focus{
+      box-shadow: var(--focus);
+      background: rgba(125,211,252,.08);
+    }
+    .rowActions{ display:flex; gap: 8px; justify-content:flex-end; }
+    .iconBtn{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .iconBtn:hover{ background: rgba(255,255,255,.08); }
+    .iconBtn.danger{ border-color: rgba(251,113,133,.35); }
+    .status{
+      display:flex; align-items:center; gap: 10px; flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sep{ width: 1px; height: 14px; background: var(--stroke); display:inline-block; }
+
+    .footerHint{
+      font-size: 12px; color: var(--muted);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    code{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Gerenciador de Contas TikTok — Pro</h1>
+          <div class="sub" id="subtitle">Edite direto na página (salva no navegador) ou sincronize via URL CSV para atualizar sozinho.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="pill" title="URL de CSV publicado (Google Sheets / Excel Online). Atualiza sozinho.">
+          <input id="csvUrl" type="url" placeholder="Cole a URL CSV publicada (opcional)" />
+          <button class="btn primary" id="btnSync">Sincronizar</button>
+        </div>
+        <button class="btn" id="btnTheme">🌗 Tema</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card" aria-label="Ações e filtros">
+        <div class="hd">
+          <div>
+            <div class="t">Ações</div>
+            <div class="m">Adicionar/editar contas, importar/exportar CSV e filtros rápidos.</div>
+          </div>
+          <div class="status" id="status">
+            <span>Fonte: <strong id="sourceLabel">Local (auto)</strong></span>
+            <span class="sep"></span>
+            <span>Salvo: <strong id="savedLabel">—</strong></span>
+            <span class="sep"></span>
+            <span>Atualizado: <strong id="updatedLabel">—</strong></span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="filters" style="justify-content:space-between;">
+            <div class="filters">
+              <button class="btn primary" id="btnAdd">➕ Nova conta</button>
+              <button class="btn" id="btnExport">⬇️ Exportar CSV</button>
+              <label class="btn" for="fileImport">⬆️ Importar CSV</label>
+              <input id="fileImport" type="file" accept=".csv,text/csv" style="display:none" />
+              <button class="btn danger" id="btnReset">🗑️ Limpar tudo</button>
+            </div>
+            <div class="filters">
+              <input class="input" id="search" placeholder="Buscar @ / sócio..." />
+              <select id="monthFocus">
+                <option value="ALL">Ver: Ano inteiro</option>
+              </select>
+            </div>
+          </div>
+          <div class="footerHint">
+            ✅ <strong>Atualiza na hora:</strong> toda edição na tabela recalcula KPIs e gráficos.<br>
+            ✅ <strong>Salva sozinho:</strong> suas alterações ficam guardadas no navegador (LocalStorage).<br>
+            🔄 <strong>Atualizar sozinho “de verdade”:</strong> cole uma <strong>URL CSV publicada</strong> e ele faz sync automático (config: <code>autoRefreshSeconds</code>).
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="KPIs">
+        <div class="hd">
+          <div>
+            <div class="t">Resumo</div>
+            <div class="m" id="kpiMeta">—</div>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="kpis">
+            <div class="kpi good">
+              <div class="k">Faturamento total</div>
+              <div class="v" id="kpiTotal">$0</div>
+              <div class="s" id="kpiAvg">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Contas</div>
+              <div class="v" id="kpiAccounts">0</div>
+              <div class="s">linhas na base</div>
+            </div>
+            <div class="kpi warn">
+              <div class="k">Melhor mês</div>
+              <div class="v" id="kpiBestMonth">—</div>
+              <div class="s" id="kpiBestMonthS">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Top conta</div>
+              <div class="v" id="kpiTop">—</div>
+              <div class="s" id="kpiTopS">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Gráficos">
+        <div class="hd">
+          <div>
+            <div class="t">Gráficos</div>
+            <div class="m">Mensal + ranking (Top 10). Mudou valor? Atualiza instantâneo.</div>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="charts">
+            <div class="chart half"><canvas id="chartMonthly"></canvas></div>
+            <div class="chart half"><canvas id="chartTop"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Tabela">
+        <div class="hd">
+          <div>
+            <div class="t">Base de contas</div>
+            <div class="m">Clique em qualquer célula para editar. Use ponto ou vírgula nos números.</div>
+          </div>
+          <div class="muted" id="tableInfo">—</div>
+        </div>
+        <div class="bd">
+          <div class="tableWrap">
+            <table id="tbl">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ============ CONFIG ============
+  const months = [
+    { key:"Jan", pt:"Janeiro" },
+    { key:"Feb", pt:"Fevereiro" },
+    { key:"Mar", pt:"Março" },
+    { key:"Apr", pt:"Abril" },
+    { key:"May", pt:"Maio" },
+    { key:"Jun", pt:"Junho" },
+    { key:"Jul", pt:"Julho" },
+    { key:"Aug", pt:"Agosto" },
+    { key:"Sep", pt:"Setembro" },
+    { key:"Oct", pt:"Outubro" },
+    { key:"Nov", pt:"Novembro" },
+    { key:"Dec", pt:"Dezembro" },
+  ];
+
+  const storageKey = "tiktok_manager_v1";
+  const autoRefreshSeconds = 60;
+
+  // ============ STATE ============
+  let state = {
+    source: { type: "local", url: "" }, // local | url
+    lastSaved: null,
+    lastUpdated: null,
+    rows: [] // { id, account, partner, pct, months:{Jan..Dec}, notes }
+  };
+
+  let chartMonthly = null;
+  let chartTop = null;
+  let timer = null;
+
+  // ============ DOM ============
+  const $ = (id) => document.getElementById(id);
+
+  function nowLabel(){
+    return new Date().toLocaleString("pt-BR");
+  }
+
+  function formatUSD(n){
+    const val = Number.isFinite(n) ? n : 0;
+    return val.toLocaleString('en-US', { style:'currency', currency:'USD', maximumFractionDigits: 0 });
+  }
+
+  function parseMoney(v){
+    if(v === null || v === undefined) return 0;
+    const s = String(v).trim();
+    if(!s) return 0;
+    const cleaned = s
+      .replace(/\$/g,'')
+      .replace(/\s/g,'')
+      .replace(/\.(?=\d{3}(\D|$))/g,'')
+      .replace(/,(?=\d{3}(\D|$))/g,'')
+      .replace(/,/g,'.');
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#039;");
+  }
+
+  function uid(){
+    return Math.random().toString(16).slice(2) + Date.now().toString(16);
+  }
+
+  function defaultRow(){
+    return {
+      id: uid(),
+      account: "@nova_conta",
+      partner: "",
+      pct: "",
+      months: Object.fromEntries(months.map(m => [m.key, 0])),
+      notes: ""
+    };
+  }
+
+  // ============ STORAGE ============
+  function loadStorage(){
+    try{
+      const raw = localStorage.getItem(storageKey);
+      if(!raw) return false;
+      const obj = JSON.parse(raw);
+      if(!obj || !Array.isArray(obj.rows)) return false;
+      state = { ...state, ...obj };
+      // Ensure months exist
+      for(const r of state.rows){
+        if(!r.months) r.months = {};
+        for(const m of months){
+          r.months[m.key] = parseMoney(r.months[m.key] ?? 0);
+        }
+      }
+      return true;
+    }catch(e){ console.warn(e); return false; }
+  }
+
+  function saveStorage(){
+    try{
+      state.lastSaved = nowLabel();
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      $("savedLabel").textContent = state.lastSaved;
+    }catch(e){
+      console.warn(e);
+      $("savedLabel").textContent = "Falha ao salvar (storage bloqueado?)";
+    }
+  }
+
+  // ============ CSV IMPORT/EXPORT ============
+  function toCsv(){
+    // Use ; (BR-friendly) and UTF-8
+    const headers = ["Conta (@)","Sócio","% Participação", ...months.map(m=>m.pt)];
+    const lines = [headers.join(";")];
+    for(const r of state.rows){
+      const row = [
+        r.account ?? "",
+        r.partner ?? "",
+        r.pct ?? "",
+        ...months.map(m => String(r.months?.[m.key] ?? 0).replace(".", ",")) // export with comma decimals if any
+      ];
+      lines.push(row.map(v => String(v).replaceAll(";", ",")).join(";"));
+    }
+    return lines.join("\n");
+  }
+
+  function downloadCsv(){
+    const csv = toCsv();
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "gerenciamento_tiktok.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function parseCsvText(text){
+    // Support ; or , delimiter (auto-detect)
+    const firstLine = text.split(/\r?\n/)[0] || "";
+    const delim = firstLine.includes(";") ? ";" : ",";
+    const rows = text.split(/\r?\n/).filter(l => l.trim().length>0).map(l => l.split(delim));
+    if(rows.length < 2) throw new Error("CSV vazio ou inválido.");
+
+    const header = rows[0].map(h => (h ?? "").trim().toLowerCase());
+    const accountIdx = header.findIndex(h => h.includes("conta") || h === "@" || h.includes("account") || h.includes("username"));
+    if(accountIdx === -1) throw new Error("Não achei a coluna de conta (@).");
+
+    // Month indexes
+    const monthIdx = {};
+    for(const m of months){
+      const i = header.findIndex(h => h === m.pt.toLowerCase() || h.startsWith(m.pt.toLowerCase()) || h === m.key.toLowerCase());
+      if(i !== -1) monthIdx[m.key] = i;
+    }
+    if(Object.keys(monthIdx).length < 3) throw new Error("Não achei colunas suficientes de meses (Jan–Dez).");
+
+    const partnerIdx = header.findIndex(h => h.includes("sócio") || h.includes("socio") || h.includes("parceiro"));
+    const pctIdx = header.findIndex(h => h.includes("%") || h.includes("particip"));
+
+    const out = [];
+    for(let i=1;i<rows.length;i++){
+      const row = rows[i];
+      const acc = (row[accountIdx] ?? "").trim();
+      if(!acc) continue;
+      const r = defaultRow();
+      r.account = acc;
+      r.partner = partnerIdx !== -1 ? (row[partnerIdx] ?? "").trim() : "";
+      r.pct = pctIdx !== -1 ? (row[pctIdx] ?? "").trim() : "";
+
+      for(const m of months){
+        const mi = monthIdx[m.key];
+        if(mi !== undefined) r.months[m.key] = parseMoney(row[mi]);
+      }
+      out.push(r);
+    }
+    return out;
+  }
+
+  // ============ CALCS ============
+  function rowTotal(r, focus){
+    if(focus && focus !== "ALL"){
+      return parseMoney(r.months?.[focus] ?? 0);
+    }
+    return months.reduce((s,m)=> s + parseMoney(r.months?.[m.key] ?? 0), 0);
+  }
+
+  function monthlyTotals(focus){
+    if(focus && focus !== "ALL"){
+      // single month
+      return months.map(m => m.key === focus ? state.rows.reduce((s,r)=> s + parseMoney(r.months?.[m.key] ?? 0), 0) : 0);
+    }
+    return months.map(m => state.rows.reduce((s,r)=> s + parseMoney(r.months?.[m.key] ?? 0), 0));
+  }
+
+  function compute(){
+    const focus = $("monthFocus").value;
+    const total = state.rows.reduce((s,r)=> s + rowTotal(r, focus), 0);
+    const accounts = state.rows.length;
+
+    const mt = monthlyTotals("ALL");
+    const bestVal = Math.max(...mt, 0);
+    const bestIdx = mt.indexOf(bestVal);
+    const bestMonth = bestVal > 0 ? months[bestIdx].pt : "—";
+
+    const sorted = [...state.rows].sort((a,b)=> rowTotal(b, focus) - rowTotal(a, focus));
+    const top = sorted[0];
+
+    $("kpiTotal").textContent = formatUSD(total);
+    $("kpiAccounts").textContent = String(accounts);
+    $("kpiAvg").textContent = accounts ? `média por conta: ${formatUSD(total / Math.max(accounts,1))}` : "—";
+    $("kpiBestMonth").textContent = bestMonth;
+    $("kpiBestMonthS").textContent = bestVal > 0 ? `${formatUSD(bestVal)} no mês` : "—";
+    $("kpiTop").textContent = top ? top.account : "—";
+    $("kpiTopS").textContent = top ? `${formatUSD(rowTotal(top, focus))} (${focus==="ALL"?"ano":"mês"})` : "—";
+
+    $("kpiMeta").textContent = `Base: ${accounts} conta(s) • ${nowLabel()}`;
+    $("tableInfo").textContent = `Mostrando ${accounts} conta(s) • Foco: ${focus==="ALL" ? "Ano inteiro" : months.find(m=>m.key===focus)?.pt}`;
+
+    return { focus, total, mtAll: mt, sorted };
+  }
+
+  // ============ CHARTS ============
+  function chartCommon(){
+    const muted = getComputedStyle(document.body).getPropertyValue('--muted').trim();
+    const grid = getComputedStyle(document.body).getPropertyValue('--grid').trim();
+    return {
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{ labels:{ color: muted } },
+        tooltip:{
+          callbacks:{
+            label: (ctx) => `${ctx.dataset.label}: ${formatUSD(ctx.parsed.y ?? ctx.parsed)}`
+          }
+        }
+      },
+      scales:{
+        x:{ ticks:{ color: muted }, grid:{ color: grid } },
+        y:{ ticks:{ color: muted }, grid:{ color: grid } }
+      }
+    };
+  }
+
+  function ensureCharts(){
+    if(!chartMonthly){
+      chartMonthly = new Chart($("chartMonthly"), {
+        type:"line",
+        data:{ labels: months.map(m=>m.pt), datasets:[{ label:"Faturamento mensal", data: months.map(_=>0) }] },
+        options: chartCommon()
+      });
+    }
+    if(!chartTop){
+      chartTop = new Chart($("chartTop"), {
+        type:"bar",
+        data:{ labels: [], datasets:[{ label:"Top contas", data: [] }] },
+        options: chartCommon()
+      });
+    }
+  }
+
+  function renderCharts(){
+    ensureCharts();
+    const focus = $("monthFocus").value;
+
+    // Monthly chart always shows year (Jan–Dez)
+    const mt = monthlyTotals("ALL");
+    chartMonthly.data.labels = months.map(m=>m.pt);
+    chartMonthly.data.datasets[0].data = mt;
+    chartMonthly.update();
+
+    // Top chart respects focus
+    const sorted = [...state.rows].sort((a,b)=> rowTotal(b, focus) - rowTotal(a, focus));
+    const top10 = sorted.slice(0,10);
+    chartTop.data.labels = top10.map(r=>r.account);
+    chartTop.data.datasets[0].label = focus==="ALL" ? "Top contas (ano)" : `Top contas (${months.find(m=>m.key===focus)?.pt})`;
+    chartTop.data.datasets[0].data = top10.map(r=>rowTotal(r, focus));
+    chartTop.update();
+  }
+
+  // ============ TABLE RENDER ============
+  function buildMonthFocusOptions(){
+    const sel = $("monthFocus");
+    for(const m of months){
+      const opt = document.createElement("option");
+      opt.value = m.key;
+      opt.textContent = `Ver: ${m.pt}`;
+      sel.appendChild(opt);
+    }
+  }
+
+  function renderTable(){
+    const thead = $("tbl").querySelector("thead");
+    const tbody = $("tbl").querySelector("tbody");
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const hr = document.createElement("tr");
+    const headers = ["Conta (@)","Sócio","%","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez","Total","Ações"];
+    for(const h of headers){
+      const th = document.createElement("th");
+      th.textContent = h;
+      if(h==="Total") th.style.textAlign = "right";
+      if(h==="Ações") th.style.textAlign = "right";
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+
+    const q = ($("search").value || "").trim().toLowerCase();
+    const focus = $("monthFocus").value;
+
+    const rows = state.rows
+      .filter(r => {
+        if(!q) return true;
+        const blob = `${r.account} ${r.partner} ${r.pct}`.toLowerCase();
+        return blob.includes(q);
+      })
+      .map(r => ({ r, total: rowTotal(r, focus) }))
+      .sort((a,b)=> b.total - a.total);
+
+    for(const item of rows){
+      const r = item.r;
+      const tr = document.createElement("tr");
+
+      const tdAcc = document.createElement("td");
+      tdAcc.innerHTML = `<span class="tag"><span class="dot"></span><span contenteditable="true" data-id="${r.id}" data-field="account">${escapeHtml(r.account)}</span></span>`;
+      tr.appendChild(tdAcc);
+
+      const tdPartner = document.createElement("td");
+      tdPartner.innerHTML = `<span contenteditable="true" data-id="${r.id}" data-field="partner" class="muted">${escapeHtml(r.partner||"")}</span>`;
+      tr.appendChild(tdPartner);
+
+      const tdPct = document.createElement("td");
+      tdPct.innerHTML = `<span contenteditable="true" data-id="${r.id}" data-field="pct" class="muted">${escapeHtml(r.pct||"")}</span>`;
+      tr.appendChild(tdPct);
+
+      for(const m of months){
+        const td = document.createElement("td");
+        td.className = "right";
+        const v = r.months?.[m.key] ?? 0;
+        td.innerHTML = `<span contenteditable="true" data-id="${r.id}" data-field="m:${m.key}">${escapeHtml(String(v))}</span>`;
+        tr.appendChild(td);
+      }
+
+      const tdTotal = document.createElement("td");
+      tdTotal.className = "right";
+      tdTotal.textContent = formatUSD(rowTotal(r, focus));
+      tr.appendChild(tdTotal);
+
+      const tdAct = document.createElement("td");
+      tdAct.className = "right";
+      tdAct.innerHTML = `
+        <div class="rowActions">
+          <button class="iconBtn" title="Duplicar" data-act="dup" data-id="${r.id}">⎘</button>
+          <button class="iconBtn danger" title="Excluir" data-act="del" data-id="${r.id}">✕</button>
+        </div>`;
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+    }
+
+    // Bind cell edits
+    tbody.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      el.addEventListener("blur", onCellBlur);
+      el.addEventListener("keydown", (e) => {
+        if(e.key === "Enter"){ e.preventDefault(); el.blur(); }
+      });
+    });
+
+    // Bind actions
+    tbody.querySelectorAll('[data-act]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-id");
+        const act = btn.getAttribute("data-act");
+        if(act === "del") removeRow(id);
+        if(act === "dup") duplicateRow(id);
+      });
+    });
+  }
+
+  function onCellBlur(ev){
+    const el = ev.currentTarget;
+    const id = el.getAttribute("data-id");
+    const field = el.getAttribute("data-field");
+    const value = (el.textContent ?? "").trim();
+
+    const row = state.rows.find(r => r.id === id);
+    if(!row) return;
+
+    if(field === "account"){ row.account = value || "@"; }
+    else if(field === "partner"){ row.partner = value; }
+    else if(field === "pct"){ row.pct = value; }
+    else if(field.startsWith("m:")){
+      const key = field.split(":")[1];
+      row.months[key] = parseMoney(value);
+      el.textContent = String(row.months[key]); // normalize
+    }
+
+    touch("edit");
+  }
+
+  // ============ CRUD ============
+  function addRow(){
+    state.rows.unshift(defaultRow());
+    touch("add");
+    // focus first cell
+    setTimeout(() => {
+      const first = document.querySelector('[data-field="account"]');
+      if(first){ first.focus(); document.execCommand('selectAll', false, null); }
+    }, 60);
+  }
+
+  function removeRow(id){
+    const idx = state.rows.findIndex(r => r.id === id);
+    if(idx === -1) return;
+    if(!confirm("Excluir esta conta?")) return;
+    state.rows.splice(idx,1);
+    touch("del");
+  }
+
+  function duplicateRow(id){
+    const row = state.rows.find(r => r.id === id);
+    if(!row) return;
+    const copy = JSON.parse(JSON.stringify(row));
+    copy.id = uid();
+    copy.account = row.account + "_copy";
+    state.rows.unshift(copy);
+    touch("dup");
+  }
+
+  function resetAll(){
+    if(!confirm("Tem certeza que quer limpar tudo?")) return;
+    state.rows = [];
+    state.source = { type:"local", url:"" };
+    stopTimer();
+    touch("reset");
+  }
+
+  // ============ RENDER LOOP ============
+  function touch(reason){
+    state.lastUpdated = nowLabel();
+    $("updatedLabel").textContent = state.lastUpdated;
+    render();
+    saveStorage();
+  }
+
+  function render(){
+    // source labels
+    $("sourceLabel").textContent = state.source.type === "url" ? "URL CSV (sync)" : "Local (auto)";
+    $("savedLabel").textContent = state.lastSaved || "—";
+    $("updatedLabel").textContent = state.lastUpdated || "—";
+
+    // table + kpis + charts
+    compute();
+    renderTable();
+    renderCharts();
+  }
+
+  // ============ URL SYNC ============
+  function stopTimer(){
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+
+  async function syncFromUrl(url, quiet=false){
+    if(!url) return;
+    try{
+      const res = await fetch(url, { cache:"no-store" });
+      if(!res.ok) throw new Error(`Falha ao carregar URL (${res.status})`);
+      const text = await res.text();
+      const imported = parseCsvText(text);
+
+      state.rows = imported;
+      state.source = { type:"url", url };
+      state.lastUpdated = nowLabel();
+      if(!quiet){
+        $("subtitle").textContent = "Sincronizado. Agora ele atualiza sozinho.";
+      }
+      touch("sync"); // saves and renders
+    }catch(e){
+      console.error(e);
+      $("subtitle").textContent = e.message || "Erro ao sincronizar.";
+    }
+  }
+
+  function startTimer(){
+    stopTimer();
+    if(state.source.type === "url" && state.source.url){
+      timer = setInterval(() => syncFromUrl(state.source.url, true), autoRefreshSeconds * 1000);
+    }
+  }
+
+  // ============ EVENTS ============
+  $("btnAdd").addEventListener("click", addRow);
+  $("btnExport").addEventListener("click", downloadCsv);
+  $("btnReset").addEventListener("click", resetAll);
+
+  $("search").addEventListener("input", () => render());
+  $("monthFocus").addEventListener("change", () => render());
+
+  $("btnTheme").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "dark";
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    render(); // reapply chart styles
+  });
+
+  $("btnSync").addEventListener("click", async () => {
+    const url = $("csvUrl").value.trim();
+    if(!url){
+      $("subtitle").textContent = "Cole uma URL CSV publicada para sincronizar.";
+      return;
+    }
+    $("subtitle").textContent = "Sincronizando...";
+    await syncFromUrl(url, false);
+    startTimer();
+  });
+
+  $("fileImport").addEventListener("change", async (ev) => {
+    const f = ev.target.files?.[0];
+    if(!f) return;
+    try{
+      const text = await f.text();
+      const imported = parseCsvText(text);
+      state.rows = imported;
+      state.source = { type:"local", url:"" };
+      stopTimer();
+      $("subtitle").textContent = "Importado do CSV. (Agora você pode editar e ele salva localmente.)";
+      touch("import");
+    }catch(e){
+      console.error(e);
+      $("subtitle").textContent = e.message || "Erro ao importar CSV.";
+    }
+  });
+
+  // ============ INIT ============
+  buildMonthFocusOptions();
+
+  // Load saved data or start with 1 demo row
+  const ok = loadStorage();
+  if(!ok || !state.rows.length){
+    state.rows = [defaultRow()];
+    state.lastUpdated = nowLabel();
+    saveStorage();
+  }
+
+  // restore url field
+  if(state.source.type === "url" && state.source.url){
+    $("csvUrl").value = state.source.url;
+    startTimer();
+  }
+
+  $("updatedLabel").textContent = state.lastUpdated || "—";
+  $("savedLabel").textContent = state.lastSaved || "—";
+
+  render();
+})();
+</script>
+</body>
+</html>
